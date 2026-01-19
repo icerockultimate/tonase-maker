@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Converter Pro</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Laporan Tonase Converter</h1>
+    </header>
+
+    <div class="main-layout">
+        <div class="panel">
+            <label>Data Mentah</label>
+            <textarea id="inputText" placeholder="Copy data dan Paste disni..."></textarea>
+        </div>
+
+        <div class="panel">
+            <label>Hasil Laporan</label>
+            <div id="outputText" class="output-box">Waiting for conversion...</div>
+        </div>
+    </div>
+
+    <div class="actions">
+        <button class="btn-primary" onclick="convertFormat()">
+            ⚡ Convert Data
+        </button>
+        <button class="btn-success" onclick="copyToClipboard()">
+            📋 Copy to Clipboard
+        </button>
+    </div>
+</div>
+
+<script>
+    function convertFormat() {
+        const input = document.getElementById('inputText').value;
+        const lines = input.split('\n');
+        let resultLines = [];
+        let totalLine = "";
+        let location = "GUDANG";
+        let date = "";
+
+        lines.forEach(line => {
+            const trimmedLine = line.trim();
+            if (!trimmedLine) return;
+
+            if (trimmedLine.includes('[') && trimmedLine.includes(']')) {
+                const parts = trimmedLine.split(/\t|\s{2,}/);
+                if (parts.length >= 5) {
+                    location = parts[0].toUpperCase();
+                    date = parts[1];
+                    resultLines.push(`${parts[2]} : ${parts[3]} = ${parts[4]}`);
+                }
+            } else if (trimmedLine.toLowerCase().includes('subtotal')) {
+                const parts = trimmedLine.split(/\t|\s{2,}/);
+                if (parts.length >= 3) {
+                    totalLine = `TOTAL : ${parts[1]} = ${parts[2]}`;
+                }
+            }
+        });
+
+        if (resultLines.length === 0) {
+            document.getElementById('outputText').innerText = "⚠️ No valid data found.";
+            return;
+        }
+
+        const formattedDate = date.replace(/-/g, ' ');
+        const output = `📦TONASE ${location} ${formattedDate}📦\n=========================\n${resultLines.join('\n')}\n${totalLine}`;
+        
+        document.getElementById('outputText').innerText = output;
+    }
+
+    function copyToClipboard() {
+        const text = document.getElementById('outputText').innerText;
+        if(text.includes('Waiting')) return;
+        
+        navigator.clipboard.writeText(text).then(() => {
+            const btn = document.querySelector('.btn-success');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = "✅ Copied!";
+            setTimeout(() => btn.innerHTML = originalText, 2000);
+        });
+    }
+</script>
+
+</body>
+</html>
